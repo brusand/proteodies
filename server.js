@@ -56,34 +56,51 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Check if file exists
-  fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end('404 Not Found');
-      return;
-    }
+  // Try to serve the file
+  const serveFile = (fileToServe) => {
+    fs.stat(fileToServe, (err, stats) => {
+      if (err || !stats.isFile()) {
+        // If file not found and no extension, try adding .html
+        if (!path.extname(fileToServe)) {
+          const htmlPath = fileToServe + '.html';
+          fs.stat(htmlPath, (err2, stats2) => {
+            if (err2 || !stats2.isFile()) {
+              res.writeHead(404, { 'Content-Type': 'text/plain' });
+              res.end('404 Not Found');
+              return;
+            }
+            serveFile(htmlPath);
+          });
+          return;
+        }
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('404 Not Found');
+        return;
+      }
 
-    // Get file extension and MIME type
-    const ext = path.extname(filePath).toLowerCase();
-    const mimeType = MIME_TYPES[ext] || 'application/octet-stream';
+      // Get file extension and MIME type
+      const ext = path.extname(fileToServe).toLowerCase();
+      const mimeType = MIME_TYPES[ext] || 'application/octet-stream';
 
-    // Set headers
-    res.writeHead(200, {
-      'Content-Type': mimeType,
-      'Cache-Control': 'public, max-age=3600',
-      'Access-Control-Allow-Origin': '*'
+      // Set headers
+      res.writeHead(200, {
+        'Content-Type': mimeType,
+        'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*'
+      });
+
+      // Stream file
+      const fileStream = fs.createReadStream(fileToServe);
+      fileStream.pipe(res);
+
+      fileStream.on('error', (error) => {
+        console.error(`Error streaming file: ${error.message}`);
+        res.end();
+      });
     });
+  };
 
-    // Stream file
-    const fileStream = fs.createReadStream(filePath);
-    fileStream.pipe(res);
-
-    fileStream.on('error', (error) => {
-      console.error(`Error streaming file: ${error.message}`);
-      res.end();
-    });
-  });
+  serveFile(filePath);
 });
 
 server.listen(PORT, () => {
