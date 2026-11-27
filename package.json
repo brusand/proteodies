@@ -1,0 +1,25 @@
+{
+  "name": "proteodies-server",
+  "version": "1.0.0",
+  "description": "Serveur autonome pour le player de protéodies (sonification de protéines)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:8080": "node server.js 8080",
+    "start:3000": "node server.js 3000",
+    "start:8888": "node server.js 8888"
+  },
+  "keywords": [
+    "proteodies",
+    "sonification",
+    "proteines",
+    "bioacoustique",
+    "musicotherapie",
+    "sternheimer"
+  ],
+  "author": "Bruno",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

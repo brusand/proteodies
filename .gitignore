@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Audio samples (heavy files)
+public/audio/**/*.wav
+public/audio/**/*.mp3
+
+# Keep directory structure but ignore content
+!public/audio/.gitkeep
+!public/audio/building_blocks/.gitkeep
